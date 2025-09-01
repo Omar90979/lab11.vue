@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vue Shop Example</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Vue -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --primary-color: #667eea;
+      --secondary-color: #764ba2;
+      --accent-color: #f093fb;
+      --success-color: #4facfe;
+      --warning-color: #f6d365;
+      --danger-color: #ff6b6b;
+      --dark-color: #2c3e50;
+      --light-color: #f8f9fa;
+      --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --gradient-success: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --gradient-warning: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+      --gradient-danger: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+      --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.1);
+      --shadow-hover: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      animation: fadeIn 0.8s ease-in-out;
+      color: #e0e0e0;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Navbar Styling */
+    .navbar {
+      background: var(--gradient-primary) !important;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: white !important;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .nav-link {
+      color: rgba(255, 255, 255, 0.9) !important;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .nav-link:hover {
+      color: white !important;
+      transform: translateY(-2px);
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -5px;
+      left: 50%;
+      background: white;
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* Alert Styling */
+    .alert {
+      border: none;
+      border-radius: 15px;
+      background: var(--gradient-success);
+      color: white;
+      font-weight: 500;
+      box-shadow: var(--shadow-soft);
+      animation: slideInDown 0.6s ease-out;
+    }
+
+    @keyframes slideInDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Button Styling */
+    .btn {
+      border-radius: 25px;
+      font-weight: 500;
+      padding: 12px 30px;
+      transition: all 0.3s ease;
+      border: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn:hover::before {
+      left: 100%;
+    }
+
+    .btn-primary {
+      background: var(--gradient-primary);
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+    }
+
+    .btn-success {
+      background: var(--gradient-success);
+      box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+    }
+
+    .btn-success:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(79, 172, 254, 0.6);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    /* Card Styling */
+    .card {
+      border: none;
+      border-radius: 20px;
+      box-shadow: var(--shadow-soft);
+      transition: all 0.4s ease;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient-primary);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .card-img-top {
+      height: 180px;
+      object-fit: contain;
+      transition: all 0.4s ease;
+      padding: 20px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .card:hover .card-img-top {
+      transform: scale(1.05);
+      padding: 15px;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    .card-title {
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+      transition: color 0.3s ease;
+    }
+
+    .card-text {
+      color: #b0b0b0;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-footer {
+      background: rgba(255, 255, 255, 0.05);
+      border: none;
+      padding: 1rem 1.5rem;
+    }
+
+    /* Stock Status Styling */
+    .text-success {
+      color: #28a745 !important;
+      font-weight: 500;
+    }
+
+    .text-warning {
+      color: #ffc107 !important;
+      font-weight: 500;
+    }
+
+    .text-danger {
+      color: #dc3545 !important;
+      font-weight: 500;
+    }
+
+    /* Animation Classes */
+    .fade-in {
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stagger-1 { animation-delay: 0.1s; }
+    .stagger-2 { animation-delay: 0.2s; }
+    .stagger-3 { animation-delay: 0.3s; }
+    .stagger-4 { animation-delay: 0.4s; }
+    .stagger-5 { animation-delay: 0.5s; }
+    .stagger-6 { animation-delay: 0.6s; }
+
+    /* Container Styling */
+    .container {
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    /* Dark Theme Enhancements */
+    .text-muted {
+      color: #888 !important;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 15px;
+      font-weight: 500;
+    }
+
+    .bg-success {
+      background: var(--gradient-success) !important;
+    }
+
+    .bg-warning {
+      background: var(--gradient-warning) !important;
+    }
+
+    .bg-danger {
+      background: var(--gradient-danger) !important;
+    }
+
+    /* Glassmorphism Effect */
+    .navbar {
+      background: rgba(26, 26, 46, 0.8) !important;
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Enhanced Card Hover */
+    .card:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .card:hover {
+        transform: translateY(-5px) scale(1.01);
+      }
+      
+      .btn {
+        padding: 10px 25px;
+      }
+    }
+
+    /* Loading Animation */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Pulse Animation for Cart */
+    .cart-pulse {
+      animation: pulse 0.6s ease-in-out;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid mx-5">
+      <a class="navbar-brand" href="#">
+        <i class="fas fa-store me-2"></i>My Shop
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" :class="{ 'cart-pulse': cartCount > 0 }">
+              <i class="fas fa-shopping-cart me-1"></i>Cart ({{ cartCount }})
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Discount message -->
+  <div class="container mt-4" v-if="discount > 0">
+    <div class="alert alert-success fade-in">
+      <i class="fas fa-gift me-2"></i>Special Discount: {{ discount }}% off on all products!
+    </div>
+  </div>
+
+  <!-- Toggle button -->
+  <div class="container text-center mb-4">
+    <button class="btn btn-primary fade-in" @click="showProducts = !showProducts">
+      <i class="fas" :class="showProducts ? 'fa-eye-slash' : 'fa-eye'" class="me-2"></i>
+      {{ showProducts ? 'Hide Products' : 'Show Products' }}
+    </button>
+  </div>
+
+  <!-- Products -->
+  <div class="container" v-show="showProducts">
+    <div class="row">
+      <div class="col-lg-4 col-md-6 mb-4" 
+           v-for="(product, index) in products" 
+           :key="product.id"
+           :class="`fade-in stagger-${(index % 6) + 1}`">
+        <div class="card h-100">
+          <div class="position-relative overflow-hidden" style="padding: 15px;">
+            <img :src="product.image" class="card-img-top" alt="Product Image">
+            <div class="position-absolute top-0 end-0 m-3">
+              <span v-if="product.inStock && product.price >= 50" 
+                    class="badge bg-success">
+                <i class="fas fa-check me-1"></i>In Stock
+              </span>
+              <span v-else-if="product.inStock && product.price < 50" 
+                    class="badge bg-warning text-dark">
+                <i class="fas fa-exclamation-triangle me-1"></i>Limited
+              </span>
+              <span v-else class="badge bg-danger">
+                <i class="fas fa-times me-1"></i>Out of Stock
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h5 class="card-title" :class="{ 'text-muted': !product.inStock }">
+              {{ product.name }}
+            </h5>
+            <p class="card-text">
+              <i class="fas fa-dollar-sign me-1"></i>
+              <strong>${{ product.price }}</strong>
+            </p>
+            <p class="card-text text-muted">
+              <i class="fas fa-info-circle me-1"></i>
+              This is a great product. You will love it!
+            </p>
+          </div>
+          <div class="card-footer text-center">
+            <button class="btn btn-success" 
+                    @click="addToCart(product)" 
+                    :disabled="!product.inStock">
+              <i class="fas fa-cart-plus me-2"></i>
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const { createApp } = Vue;
+
+createApp({
+  data() {
+    return {
+      cartCount: 0,
+      showProducts: true,
+      discount: 10,
+      products: [
+        { id: 1, name: "Laptop", price: 1200, inStock: true, image: "img/lap.jpg" },
+        { id: 2, name: "Headphones", price: 45, inStock: true, image: "img/OIP.jpg" },
+        { id: 3, name: "Mouse", price: 25, inStock: false, image: "img/mouse1.jpg" },
+        { id: 4, name: "Keyboard", price: 80, inStock: true, image: "img/keyboard.jpg" },
+        { id: 5, name: "Monitor", price: 300, inStock: true, image: "img/monitor.jpg" },
+        { id: 6, name: "USB Cable", price: 10, inStock: false, image: "img/cable.jpg" }
+      ]
+    };
+  },
+  methods: {
+    addToCart(product) {
+      this.cartCount++;
+      alert(product.name + " added to cart!");
+    }
+  }
+}).mount("#app");
+</script>
+</body>
+</html>
